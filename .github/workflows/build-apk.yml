@@ -3,8 +3,7 @@ name: Build and Publish Debug APK
 on:
   push:
     branches:
-      - main
-      - master
+      - "**"
   workflow_dispatch:
 
 permissions:
@@ -52,14 +51,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm install
+          npm install --legacy-peer-deps
           npm run build
 
       - name: Generate Android project with Capacitor
         shell: bash
         run: |
           set -euo pipefail
-          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           if [ ! -d "android" ]; then
             npx cap add android
           fi
@@ -77,10 +76,13 @@ jobs:
           '
           npx cap sync android
 
-      - name: Build debug APK
+      - name: Accept Android SDK licenses and build debug APK
         shell: bash
         run: |
           set -euo pipefail
+          if [ -n "${ANDROID_HOME:-}" ] && [ -x "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
           chmod +x android/gradlew
           cd android
           ./gradlew :app:assembleDebug --stacktrace --no-daemon
@@ -144,7 +146,7 @@ jobs:
           fi
 
           RELEASE_TAG="debug-apk-build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
-          RELEASE_TITLE="Debug APK Build #${GITHUB_RUN_NUMBER}"
+          RELEASE_TITLE="Daily Buddy Debug APK Build #${GITHUB_RUN_NUMBER}"
 
           {
             echo "asset_path=${ASSET_PATH}"
@@ -173,7 +175,8 @@ jobs:
             exit 1
           fi
 
-          RELEASE_NOTES=$(cat <<EOF
+          NOTES_FILE="${RUNNER_TEMP}/release-notes.md"
+          cat > "$NOTES_FILE" <<EOF
           Automatically generated Android debug APK built by GitHub Actions.
 
           - **Workflow Run Number:** #${GITHUB_RUN_NUMBER}
@@ -183,12 +186,11 @@ jobs:
 
           > **Note:** This APK is intended for testing on Android devices. It is signed with a temporary debug keystore and is not a Play Store production release.
           EOF
-          )
 
           gh release create "$RELEASE_TAG" "$ASSET_PATH" \
             --target "$GITHUB_SHA" \
             --title "$RELEASE_TITLE" \
-            --notes "$RELEASE_NOTES" \
+            --notes-file "$NOTES_FILE" \
             --latest
 
       - name: Report APK download result
