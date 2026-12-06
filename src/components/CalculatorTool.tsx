@@ -16,14 +16,14 @@ export const CalculatorTool: React.FC<CalculatorToolProps> = ({ currencySymbol }
   const [history, setHistory] = useState<string[]>([]);
 
   // Tip splitter state
-  const [billAmount, setBillAmount] = useState('1250');
+  const [billAmount, setBillAmount] = useState('');
   const [tipPct, setTipPct] = useState(10);
   const [splitPeople, setSplitPeople] = useState(2);
 
   // Discount calculator state
-  const [origPrice, setOrigPrice] = useState('2499');
-  const [discountPct, setDiscountPct] = useState('20');
-  const [taxPct, setTaxPct] = useState('18');
+  const [origPrice, setOrigPrice] = useState('');
+  const [discountPct, setDiscountPct] = useState('');
+  const [taxPct, setTaxPct] = useState('');
 
   const inputDigit = (digit: string) => {
     if (waitingForOperand) {

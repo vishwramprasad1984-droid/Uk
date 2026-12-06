@@ -6,7 +6,60 @@ export type ToolId =
   | 'calculator'
   | 'notes'
   | 'converter'
-  | 'habits';
+  | 'habits'
+  | 'emi'
+  | 'age'
+  | 'bmi'
+  | 'todo'
+  | 'timer'
+  | 'utilities'
+  | 'gst'
+  | 'sip'
+  | 'fuel'
+  | 'grades'
+  | 'medicine'
+  | 'water'
+  | 'qr'
+  | 'split'
+  | 'camera'
+  | 'games';
+
+export type GameId = 'car' | 'tictactoe' | 'snake' | 'memory' | '2048' | 'whack';
+
+export type AppTheme = 'light' | 'dark';
+export type AppLanguage = 'en' | 'hi' | 'hinglish';
+
+export interface GalleryPhoto {
+  id: string;
+  dataUrl: string;
+  capturedAt: string;
+  filter: string;
+}
+
+export type TodoPriority = 'low' | 'medium' | 'high';
+
+export interface TodoItem {
+  id: string;
+  title: string;
+  priority: TodoPriority;
+  dueTime?: string;
+  completed: boolean;
+}
+
+export interface MedicineReminder {
+  id: string;
+  name: string;
+  dosage: string;
+  time: string;
+  timing: 'Before meal' | 'After meal' | 'Empty stomach' | 'Anytime';
+  takenToday: boolean;
+}
+
+export interface WaterState {
+  targetMl: number;
+  consumedMl: number;
+  logs: Array<{ id: string; amountMl: number; time: string }>;
+}
 
 export type NavTab = 'home' | 'tools' | 'favourites' | 'more';
 
@@ -93,4 +146,6 @@ export interface AppSettings {
   monthlyBudgetLimit: number;
   soundEnabled: boolean;
   userName: string;
+  theme: AppTheme;
+  language: AppLanguage;
 }

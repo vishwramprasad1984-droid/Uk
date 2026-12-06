@@ -178,8 +178,10 @@ export const BudgetTool: React.FC<BudgetToolProps> = ({
     });
   }, [categoryBreakdown]);
 
-  const budgetStatusLabel =
-    totals.budgetRemaining < 0
+  const hasBudgetLimit = monthlyLimit > 0;
+  const budgetStatusLabel = !hasBudgetLimit
+    ? 'Set your monthly limit'
+    : totals.budgetRemaining < 0
       ? 'Over monthly budget'
       : totals.budgetPct >= 85
         ? 'Approaching limit'
@@ -229,24 +231,37 @@ export const BudgetTool: React.FC<BudgetToolProps> = ({
             <button
               type="button"
               onClick={() => {
-                setLimitDraft(String(monthlyLimit));
+                setLimitDraft(monthlyLimit > 0 ? String(monthlyLimit) : '');
                 setEditingLimit(true);
               }}
               aria-label="Edit monthly budget limit"
               className="text-xs font-semibold text-indigo-700 hover:underline flex items-center gap-1"
             >
               <Pencil className="w-3 h-3" />
-              Limit
+              {hasBudgetLimit ? 'Edit' : 'Set'}
             </button>
           </div>
           <p
             className={`mt-1.5 text-2xl font-display font-bold tabular-nums ${
-              totals.budgetRemaining < 0 ? 'text-rose-700' : 'text-indigo-700'
+              !hasBudgetLimit
+                ? 'text-slate-400'
+                : totals.budgetRemaining < 0
+                  ? 'text-rose-700'
+                  : 'text-indigo-700'
             }`}
           >
-            {totals.budgetRemaining < 0 ? '-' : ''}
-            {currencySymbol}
-            {Math.abs(totals.budgetRemaining).toLocaleString(numLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            {!hasBudgetLimit ? (
+              'Not set'
+            ) : (
+              <>
+                {totals.budgetRemaining < 0 ? '-' : ''}
+                {currencySymbol}
+                {Math.abs(totals.budgetRemaining).toLocaleString(numLocale, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </>
+            )}
           </p>
           <p className="text-xs text-slate-500 mt-0.5">{budgetStatusLabel}</p>
         </div>
@@ -260,35 +275,49 @@ export const BudgetTool: React.FC<BudgetToolProps> = ({
               Monthly Spending Limit
             </h2>
             <p className="text-xs text-slate-500 tabular-nums">
-              {currencySymbol}
-              {totals.expenses.toLocaleString(numLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} spent of {currencySymbol}
-              {monthlyLimit.toLocaleString(numLocale)} limit · {Math.round(totals.budgetPct)}% used · {budgetStatusLabel}
+              {hasBudgetLimit ? (
+                <>
+                  {currencySymbol}
+                  {totals.expenses.toLocaleString(numLocale, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}{' '}
+                  spent of {currencySymbol}
+                  {monthlyLimit.toLocaleString(numLocale)} limit · {Math.round(totals.budgetPct)}% used ·{' '}
+                  {budgetStatusLabel}
+                </>
+              ) : (
+                'Enter your own monthly budget limit below to track your spending progress.'
+              )}
             </p>
           </div>
 
-          {editingLimit && (
+          {(editingLimit || !hasBudgetLimit) && (
             <form onSubmit={handleSaveLimit} className="flex items-center gap-2">
               <input
                 type="number"
-                min={50}
-                step={50}
-                value={limitDraft}
+                min={1}
+                step={100}
+                placeholder={`e.g. 25000`}
+                value={limitDraft === '0' ? '' : limitDraft}
                 onChange={(e) => setLimitDraft(e.target.value)}
-                className="w-28 h-9 px-3 rounded-lg border border-slate-300 text-sm tabular-nums focus:outline-none focus:border-indigo-500"
+                className="w-36 h-10 px-3 rounded-lg border border-slate-300 text-sm tabular-nums focus:outline-none focus:border-indigo-500"
               />
               <button
                 type="submit"
-                className="h-9 px-3 rounded-lg bg-[#2E1AA6] text-white text-xs font-semibold"
+                className="h-10 px-4 rounded-lg bg-[#2E1AA6] hover:bg-[#231285] text-white text-xs font-semibold whitespace-nowrap"
               >
-                Save
+                {hasBudgetLimit ? 'Save' : 'Set Budget'}
               </button>
-              <button
-                type="button"
-                onClick={() => setEditingLimit(false)}
-                className="h-9 px-2.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600"
-              >
-                Cancel
-              </button>
+              {hasBudgetLimit && (
+                <button
+                  type="button"
+                  onClick={() => setEditingLimit(false)}
+                  className="h-10 px-2.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600"
+                >
+                  Cancel
+                </button>
+              )}
             </form>
           )}
         </div>

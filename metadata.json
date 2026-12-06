@@ -1,6 +1,6 @@
 {
   "name": "Daily Buddy",
   "description": "Your everyday personal utility hub featuring a grocery list, birthday alarm & reminders, budget tracker, calculator, notes, and unit converter.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["camera"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

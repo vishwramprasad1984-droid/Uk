@@ -103,16 +103,26 @@ export const HabitsTool: React.FC<HabitsToolProps> = ({
             <h2 className="text-lg font-display font-bold text-slate-900">Today’s Wellness Check-In</h2>
             <p className="text-xs text-slate-500 mt-0.5">Tap + to log progress through the day.</p>
           </div>
-          <button
-            type="button"
-            onClick={onResetDay}
-            className="min-h-[38px] px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 flex items-center gap-1.5 whitespace-nowrap"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Reset Today
-          </button>
+          {habits.length > 0 && (
+            <button
+              type="button"
+              onClick={onResetDay}
+              className="min-h-[38px] px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset Today
+            </button>
+          )}
         </div>
 
+        {habits.length === 0 ? (
+          <div className="py-10 text-center space-y-1">
+            <p className="text-sm font-semibold text-slate-700">No daily goals added yet</p>
+            <p className="text-xs text-slate-500">
+              Add your own routines like water intake, walking, or reading on the left.
+            </p>
+          </div>
+        ) : (
         <div className="space-y-4">
           {habits.map((h) => {
             const pct = Math.min(100, Math.round((h.current / Math.max(1, h.target)) * 100));
@@ -167,6 +177,7 @@ export const HabitsTool: React.FC<HabitsToolProps> = ({
             );
           })}
         </div>
+        )}
       </section>
     </div>
   );
